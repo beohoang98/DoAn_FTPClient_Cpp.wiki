@@ -46,21 +46,51 @@
 			int filesize = 0;
 		};
 		```
+- ### Namespace chứa hằng số phương thức active hay passive
+	
+	```cpp
+	namespace FTPDataMode {
+		const UCHAR PASSIVE = 0;
+		const UCHAR ACTIVE = 1;
+		const UCHAR DEFAULT = PASSIVE;
+	}
+	```
+
+- ### Namespace chứa hằng số kiểu truyền dữ liệu Binary hay ASCII
+
+	```cpp
+	namespace FTPFileMode {
+		const UCHAR BINARY = 0;
+		const UCHAR ASCII = 1;
+		const UCHAR DEFAULT = BINARY;
+	}
+	```
+
 ----
 
 ## CLASS MEMBER
-- **CSocket** cmdConn
+- ### `CSocket` cmdConn
 	- Sử dụng để kết nối đến control port của server (port 21)
 	- Gửi lệnh và nhận phản hồi
-- **const wchar_t** servername
+- ### `const wchar_t *` servername
 	- Lưu lại tên server dùng sử dụng lại.
-- **int** returnCode
+- ### `int` returnCode
 	- Lưu lại mã phản hồi từ server (VD: 220, 530, ...)
-- **std::string** returnStr
+- ### `std::string` returnStr
 	- Lưu lại chuỗi phản hồi từ server (VD: 200 OK)
-- **int** returnPort
+- ### `int` returnPort
 	- Lưu lại thông tin port trả về từ server (nếu có)
 	- -1 nếu không có thông tin port trả về.
+
+- ### `UCHAR` dataMode
+	- Ghi nhớ trạng thái là Active hay Passive
+	- `FTPDataMode::ACTIVE` hoặc `FTPDataMode::PASSIVE`
+	- Giá trị mặc định `FTPDataMode::DEFAULT` là `PASSIVE`
+
+- ### `UCHAR` fileMode
+	- Ghi nhớ kiểu truyền dữ liệu là ASCII hoặc BINARY
+	- `FTPFileMode::ASCII` hoặc `FTPFileMode::BINARY`
+	- Giá trị mặc định `FTPFileMode::DEFAULT` la `BINARY`
 
 ---
 
@@ -144,6 +174,9 @@
 - ### `void Eptipi::showAllCmd()`
 	Liệt kê tất cả các `command` hợp lệ của chương trình lên màn hình console
 
+- ### `void Eptipi::showHelpFor(std::string cmd)`
+	In ra mô tả chi tiết chức năng của lệnh `cmd` (nếu tồn tại)
+
 ---
 
 ## OPEN DATA PORT
@@ -163,6 +196,10 @@
 	Trả về địa chỉ CSocket của port mà client mở (chưa tìm đc sock của server)
 
 - ## `protected void openDataPort(bool (*before)(*CallbackInfo*&), void (*after)(*CallbackInfo*&), *CallbackInfo*&);`
+	
+	>## Thực hiện chức năng mở data connection bổ trợ cho các hàm khác cần nó
+
+	### Lý do hàm này được viết:
 	Để thực hiện thao tác trên passive connection, ta thao tác trực tiếp lên socket vừa tạo ra từ *openPassivePortAndConnect()*
 	
 	```js
@@ -188,7 +225,9 @@
 	- **@param** ```bool (* before)(CallbackInfo&)``` nhận vào hàm thực hiệu trước khi accept server, VD: Gửi LIST, NLST,... Trả về false khi việc connect không thành công
 	- **@param** ```void (* after)(CallbackInfo&)``` nhận vào hàm thực hiện sau khi accept đc server, lúc này socket được accept sẽ được truyền vào CallbackInfo
 	- **@param** ```CallbackInfo*``` là biến lưu lại giá trị cần thiết trong quá trình gọi lại hàm before và after
-- ### CÁCH SỬ DỤNG
+	
+	### CÁCH SỬ DỤNG
+	
 	1. Viết 1 struct để khởi tạo 2 hàm before và after, nhận vào tham biến CallbackInfo
 	2. Sau đó khởi tạo CallbackInfo nào đó, chứa thông tin cần thiết
 	3. Truyền 3 tham số trên và gọi hàm openDataPort
